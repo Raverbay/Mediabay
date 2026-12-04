@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11111b">
+<title>NICOLE — Infinite Notebook</title>
+<style>
+
+:root{
+ --bg:#0d0d16;
+ --panel:#171725;
+ --panel2:#202034;
+ --text:#f7f5ff;
+ --muted:#a6a2ba;
+ --purple:#b49aff;
+ --line:rgba(255,255,255,.085);
+ --accent:#8d6aff;
+ --radius:22px;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:
+ radial-gradient(ellipse at 10% 0%,rgba(126,91,224,.15),transparent 38%),
+ radial-gradient(ellipse at 100% 65%,rgba(70,105,180,.09),transparent 35%),
+ var(--bg);
+ color:var(--text);
+ font:15px/1.55 Inter,system-ui,-apple-system,sans-serif;
+ letter-spacing:-.15px;
+ min-height:100vh;
+}
+header{
+ padding:19px 21px 16px;
+ position:sticky;top:0;z-index:5;
+ background:rgba(13,13,22,.83);
+ backdrop-filter:blur(22px);
+ border-bottom:1px solid var(--line);
+}
+.brand{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:900;letter-spacing:2.5px}
+.tag{color:var(--purple);font-size:9px;font-weight:800;letter-spacing:2px}
+main{max-width:760px;margin:auto;padding:21px 17px 115px}
+.welcome{
+ position:relative;overflow:hidden;
+ padding:25px 22px;
+ border:1px solid rgba(195,170,255,.2);
+ border-radius:27px;
+ background:linear-gradient(135deg,#30234c 0%,#24233e 55%,#202e48 100%);
+ box-shadow:0 18px 55px rgba(0,0,0,.2);
+ margin:7px 0 29px;
+}
+.welcome:after{
+ content:"N";position:absolute;right:9px;bottom:-65px;
+ font-size:205px;font-weight:950;color:rgba(255,255,255,.045);
+ pointer-events:none;line-height:1;
+}
+h1{font-size:29px;letter-spacing:-1.1px;line-height:1.13;margin:9px 0 13px}
+h2{font-size:18px;letter-spacing:-.4px;margin:29px 0 14px}
+p{line-height:1.65}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile,.panel{
+ background:linear-gradient(145deg,rgba(31,31,49,.97),rgba(22,22,35,.97));
+ border:1px solid var(--line);
+ border-radius:20px;
+ padding:17px;
+ box-shadow:0 7px 25px rgba(0,0,0,.12);
+}
+.tile{
+ min-height:125px;text-align:left;color:var(--text);
+ cursor:pointer;transition:transform .18s,border-color .18s,background .18s;
+}
+.tile:active{transform:scale(.97)}
+.tile:hover{border-color:rgba(180,154,255,.4)}
+.tile b{display:block;margin:10px 0 2px;font-size:15px}
+.emoji{font-size:25px}
+button{
+ border:1px solid transparent;border-radius:14px;
+ padding:13px 17px;
+ background:linear-gradient(135deg,#c1a8ff,#9675f7);
+ color:#171122;font-weight:800;font-size:13px;
+ cursor:pointer;transition:transform .15s,filter .15s;
+}
+button:active{transform:scale(.97)}
+button.secondary{
+ background:#222235;color:#e9e4fa;border:1px solid var(--line);
+}
+button.ghost{background:transparent;color:var(--purple);padding:9px 0;border:0}
+input,textarea,select{
+ width:100%;background:#11111e;border:1px solid var(--line);
+ color:var(--text);padding:14px;border-radius:14px;
+ font:inherit;margin:8px 0 14px;outline:none;
+}
+input:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(180,154,255,.1)}
+textarea{min-height:155px;resize:vertical}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}
+nav{
+ position:fixed;bottom:0;left:0;right:0;z-index:10;
+ background:rgba(20,20,32,.92);backdrop-filter:blur(22px);
+ border-top:1px solid var(--line);
+}
+.navinner{
+ max-width:760px;width:100%;margin:auto;
+ display:flex;justify-content:space-around;
+ padding:9px 5px calc(9px + env(safe-area-inset-bottom));
+}
+nav button{
+ background:transparent;color:#9290a9;border:0;
+ font-size:11px;padding:8px 13px;line-height:1.7;
+}
+nav button.active{color:var(--purple)}
+.hidden{display:none!important}
+.entry{padding:15px 0;border-bottom:1px solid var(--line)}
+.entry:last-child{border:0}
+.pill{
+ display:inline-block;background:rgba(190,164,255,.13);
+ color:#d5c4ff;padding:6px 11px;border-radius:30px;
+ font-size:10px;font-weight:750;letter-spacing:.5px;
+}
+hr{border:0;border-top:1px solid var(--line);margin:19px 0}
+#feedback{margin-top:15px}
+@media(min-width:600px){
+ main{padding-top:30px}
+ .welcome{padding:34px}
+ h1{font-size:35px}
+ .grid{gap:15px}
+ .tile{min-height:140px;padding:21px}
+}
+
+
+/* LOGIN NICOLE */
+body:not(.authenticated) main,
+body:not(.authenticated) nav {
+  display:none!important;
+}
+.login-screen {
+  min-height:calc(100vh - 75px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:25px 20px 60px;
+}
+.login-card {
+  width:100%;
+  max-width:430px;
+  padding:27px 23px;
+  border:1px solid rgba(195,170,255,.2);
+  border-radius:25px;
+  background:linear-gradient(145deg,#29213f,#1b1b2d 70%,#202e48);
+  box-shadow:0 18px 55px rgba(0,0,0,.25);
+}
+.login-mark {
+  font-size:30px;
+  font-weight:950;
+  letter-spacing:3px;
+}
+.login-mark span {color:var(--purple)}
+.login-subtitle {
+  color:var(--purple);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+.login-card h1 {margin-top:32px}
+.login-card label {
+  font-size:11px;
+  color:var(--muted);
+  font-weight:750;
+  letter-spacing:1px;
+}
+.login-card button {width:100%;margin-top:8px}
+.login-card .secondary {margin-top:12px}
+.login-note {
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.6;
+}
+
+</style>
+</head>
+<body>
+
+<section id="loginScreen" class="login-screen">
+ <div class="login-card">
+  <div class="login-mark">NICOLE<span>.</span></div>
+  <div class="login-subtitle">INFINITE NOTEBOOK · PRIVATE SPACE</div>
+  <h1>Il tuo spazio ti aspetta.</h1>
+  <p class="muted">Il tuo spazio personale per imparare, creare e organizzare le tue idee.</p>
+  <form onsubmit="handleLogin(event)">
+   <label for="loginEmail">EMAIL</label>
+   <input id="loginEmail" type="email" placeholder="La tua email" autocomplete="username" required>
+   <label for="loginPassword">PASSWORD</label>
+   <input id="loginPassword" type="password" placeholder="La tua password" autocomplete="current-password" required>
+   <button type="submit">Accedi</button>
+  </form>
+  <p id="loginMessage" class="login-note">Accedi con le tue credenziali.</p>
+ </div>
+</section>
+
+<header><div class="brand"><div class="logo">NICOLE<span style="color:var(--purple)">.</span></div><div class="tag">INFINITE NOTEBOOK · V0.1</div></div></header>
+<main>
+<section id="home">
+ <div class="welcome">
+  <div class="tag">YOUR SPACE. YOUR RULES.</div>
+  <h1>Hey Nicole. Welcome aboard.</h1>
+  <p>Questo progetto è nato da un'idea di papà, ma lo stiamo costruendo insieme. Tu sei la prima co-creatrice: usalo, mettilo alla prova, critica tutto e dicci cosa dobbiamo migliorare. Se qualcosa fa schifo, vogliamo saperlo. No bullshit. 🚀</p>
+  <span class="pill">FOUNDING TEAM · DAD + NICOLE</span>
+ </div>
+ <h2>Il tuo mondo</h2>
+ <div class="grid">
+  <button class="tile" onclick="openSpace('Storia')"><span class="emoji">🏛️</span><b>Storia</b><span class="muted small">Lezioni e interrogazioni</span></button>
+  <button class="tile" onclick="openSpace('Matematica')"><span class="emoji">➗</span><b>Matematica</b><span class="muted small">Esercizi e ragionamenti</span></button>
+  <button class="tile" onclick="openSpace('Scienze')"><span class="emoji">🧪</span><b>Scienze</b><span class="muted small">Concetti e appunti</span></button>
+  <button class="tile" onclick="openSpace('Journal')"><span class="emoji">✍️</span><b>Journal</b><span class="muted small">Idee e pensieri personali</span></button>
+ </div>
+ <div class="actions"><button class="secondary" onclick="newSpace()">＋ Crea un quaderno</button><button class="secondary" onclick="show('founders')">Founder's Log ↗</button></div>
+ <h2>Continua da dove eri rimasta</h2>
+ <div class="panel" onclick="openSpace('Storia')" style="cursor:pointer">
+  <div class="small muted">STORIA · RIPASSO</div><b>La civiltà babilonese</b><p class="muted small">Riparti dalla tua lezione e prepara la prossima interrogazione.</p>
+  <span class="pill">Apri quaderno →</span>
+ </div>
+</section>
+
+<section id="space" class="hidden">
+ <button class="ghost" onclick="show('home')">← Tutti i quaderni</button>
+ <h1 id="spaceTitle">Storia</h1><p class="muted">Il tuo spazio di conoscenza. Aggiungi, modifica e organizza quello che vuoi.</p>
+ <div class="actions"><button onclick="newNote()">＋ Nuova pagina</button><button class="secondary" onclick="show('practice')">🎙️ Ripeti un argomento</button></div>
+ <div id="notes" class="panel"></div>
+</section>
+
+<section id="editor" class="hidden">
+ <button class="ghost" onclick="show('space')">← Torna al quaderno</button>
+ <h1 id="editorTitle">Nuova pagina</h1>
+ <label class="small muted">TITOLO</label><input id="noteTitle" placeholder="Dai un titolo alla pagina">
+ <label class="small muted">I TUOI APPUNTI</label><textarea id="noteBody" placeholder="Scrivi, incolla una trascrizione o annota quello che vuoi ricordare..."></textarea>
+ <div class="actions"><button onclick="saveNote()">Salva nel quaderno</button><button class="secondary" onclick="show('space')">Annulla</button></div>
+ <p class="small muted">Il contenuto originale viene salvato sul dispositivo. In questa versione non viene inviato a un server.</p>
+</section>
+
+<section id="practice" class="hidden">
+ <button class="ghost" onclick="show('space')">← Torna al quaderno</button>
+ <h1>Let's practice.</h1>
+ <p class="muted">Non è un esame. È il tuo spazio per provare, capire e migliorare.</p>
+ <div class="panel">
+  <label class="small muted">ARGOMENTO DA RIPETERE</label>
+  <input id="topic" value="La civiltà babilonese">
+  <label class="small muted">RACCONTALO CON PAROLE TUE</label>
+  <textarea id="recall" placeholder="Scrivi qui quello che ricordi, senza guardare gli appunti..."></textarea>
+  <button onclick="review()">Analizza la mia ripetizione</button>
+  <div id="feedback" class="hidden"></div>
+ </div>
+
+
+ <div class="panel" style="margin-top:15px">
+  <div class="tag">IMPORT YOUR MATERIAL</div>
+  <h2 style="margin-top:8px">📁 Carica audio o video</h2>
+  <p class="muted small">Lezione registrata, video WhatsApp o file audio. NICOLE lo prepara per la trascrizione.</p>
+  <input id="mediaFile" type="file" accept="audio/*,video/*,.mp4,.mov,.m4a,.mp3,.wav,.webm">
+  <button id="uploadBtn" onclick="uploadMedia()">Carica nel quaderno</button>
+  <div id="uploadStatus" class="small muted" style="margin-top:12px">Nessun file selezionato.</div>
+  <div class="small muted">Archivio cloud privato · massimo 50 MB per file</div>
+ </div>
+ <div class="panel" id="lessonArchive" style="margin-top:15px">
+  <div class="tag">CLOUD LIBRARY</div>
+  <h2 style="margin-top:8px">📚 Archivio lezioni</h2>
+  <p class="muted small">Le registrazioni salvate nel tuo spazio cloud privato.</p>
+  <button class="secondary" onclick="loadLessons()">↻ Aggiorna archivio</button>
+  <div id="lessonList" style="margin-top:14px">
+   <div class="small muted">Apri l'archivio per caricare le lezioni...</div>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:15px">
+  <div class="tag">NICOLE VOICE STUDIO</div>
+  <h2 style="margin-top:8px">🎙️ Registra la tua ripetizione</h2>
+  <p class="muted small">Parla liberamente. Puoi fermarti, riprendere e scaricare la registrazione.</p>
+  <div class="actions">
+   <button id="recordBtn" onclick="startRecording()">● Inizia registrazione</button>
+   <button class="secondary" id="stopBtn" onclick="stopRecording()" disabled>■ Termina</button>
+  </div>
+  <div id="recordStatus" class="small muted">Pronta quando vuoi.</div>
+  <audio id="audioPreview" controls class="hidden" style="width:100%;margin-top:12px"></audio>
+  <div id="audioDownload" class="actions"></div>
+ </div>
+ <p class="small muted">La prima versione offre una guida di autovalutazione locale. L'analisi AI vera e propria sarà collegata nella prossima iterazione.</p>
+</section>
+
+<section id="founders" class="hidden">
+ <button class="ghost" onclick="show('home')">← Home</button>
+ <h1>Founder's Log 🧩</h1>
+ <p class="muted">Questo progetto lo stiamo costruendo insieme. Qui le tue idee diventano parte del prodotto.</p>
+ <div class="panel">
+  <label class="small muted">LA TUA IDEA / IL TUO FEEDBACK</label>
+  <textarea id="idea" placeholder="Cosa cambieresti? Cosa manca? Cosa ti piacerebbe avere?"></textarea>
+  <button onclick="saveIdea()">Aggiungi al log</button>
+ </div>
+ <h2>Le idee del team</h2><div id="ideas" class="panel"></div>
+</section>
+</main>
+<nav><div class="navinner">
+ <button id="nav-home" class="active" onclick="show('home')">⌂<br>Home</button>
+ <button id="nav-space" onclick="openSpace('Storia')">▤<br>Quaderni</button>
+ <button id="nav-practice" onclick="show('practice')">✦<br>Learning</button>
+ <button id="nav-founders" onclick="show('founders')">♡<br>Team</button>
+</div></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/supabase-config.js"></script>
+<script>
+
+const supabaseClient = window.supabase.createClient(
+ window.NICOLE_CONFIG.SUPABASE_URL,
+ window.NICOLE_CONFIG.SUPABASE_ANON_KEY
+);
+
+let currentUser = null;
+let currentRole = null;
+
+function showLogin(message){
+ document.body.classList.remove('authenticated');
+ $('loginScreen').classList.remove('hidden');
+ $('loginMessage').textContent = message || 'Accedi con le tue credenziali.';
+}
+
+async function activateUser(user){
+ const {data: profile, error} = await supabaseClient
+  .from('profiles')
+  .select('email, role')
+  .eq('id', user.id)
+  .single();
+
+ if(error || !profile || !['admin','student'].includes(profile.role)){
+  await supabaseClient.auth.signOut();
+  showLogin('Account non autorizzato. Contatta MediaBay.');
+  return false;
+ }
+
+ currentUser = user;
+ currentRole = profile.role;
+ document.body.classList.add('authenticated');
+ $('loginScreen').classList.add('hidden');
+
+ let logout = document.getElementById('logoutNicole');
+ if(!logout){
+  logout = document.createElement('button');
+  logout.id = 'logoutNicole';
+  logout.className = 'secondary';
+  logout.textContent = 'Esci';
+  logout.onclick = logoutNicole;
+  document.querySelector('header').appendChild(logout);
+ }
+ logout.title = profile.email + ' · ' + profile.role;
+ return true;
+}
+
+async function handleLogin(event){
+ event.preventDefault();
+ const message = $('loginMessage');
+ const email = $('loginEmail').value.trim();
+ const password = $('loginPassword').value;
+ message.textContent = 'Verifica accesso in corso...';
+
+ const {data, error} = await supabaseClient.auth.signInWithPassword({
+  email,
+  password
+ });
+
+ if(error){
+  message.textContent = 'Accesso non riuscito: verifica email e password.';
+  return;
+ }
+
+ const ok = await activateUser(data.user);
+ if(ok) $('loginPassword').value = '';
+}
+
+async function logoutNicole(){
+ await supabaseClient.auth.signOut();
+ currentUser = null;
+ currentRole = null;
+ showLogin('Hai effettuato la disconnessione.');
+}
+
+async function restoreNicoleSession(){
+ const {data, error} = await supabaseClient.auth.getSession();
+ if(error || !data.session){
+  showLogin();
+  return;
+ }
+ await activateUser(data.session.user);
+}
+
+restoreNicoleSession();
+const $=id=>document.getElementById(id);
+let currentSpace='Storia',editing=null;
+let cloudNotes=[],currentSubjectId=null;
+const get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem('nicole-'+k))||d}catch{return d}};
+const put=(k,v)=>localStorage.setItem('nicole-'+k,JSON.stringify(v));
+
+function show(id){
+ ['home','space','editor','practice','founders'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ let n=$('nav-'+id);if(n)n.classList.add('active');
+ if(id==='founders')renderIdeas();
+ if(id==='space')renderNotes();
+ if(id==='practice')loadLessons();
+}
+
+function openSpace(name){
+ currentSpace=name;
+ $('spaceTitle').textContent=name;
+ show('space');
+}
+
+function newSpace(){
+ let n=prompt('Come vuoi chiamare il tuo nuovo quaderno?');
+ if(n)openSpace(n);
+}
+
+function allNotes(){return cloudNotes}
+
+async function renderNotes(){
+ const container=$('notes');
+ if(!currentUser){
+  container.textContent='Accedi per visualizzare i tuoi quaderni.';
+  return;
+ }
+ container.textContent='Caricamento dal cloud...';
+
+ const {data:subject,error:subjectError}=await supabaseClient
+  .from('subjects')
+  .select('id')
+  .eq('owner_id',currentUser.id)
+  .eq('name',currentSpace)
+  .maybeSingle();
+
+ if(subjectError){
+  container.textContent='Errore nel caricamento del quaderno: '+subjectError.message;
+  return;
+ }
+ if(!subject){
+  currentSubjectId=null;
+  cloudNotes=[];
+  container.textContent='Questo quaderno non è ancora disponibile per questo account.';
+  return;
+ }
+
+ currentSubjectId=subject.id;
+ const {data,error}=await supabaseClient
+  .from('notes')
+  .select('id,title,content,created_at,updated_at')
+  .eq('owner_id',currentUser.id)
+  .eq('subject_id',currentSubjectId)
+  .order('updated_at',{ascending:false});
+
+ if(error){
+  container.textContent='Errore nel caricamento degli appunti: '+error.message;
+  return;
+ }
+
+ cloudNotes=(data||[]).map(n=>({...n,body:n.content||''}));
+ container.innerHTML=cloudNotes.length
+  ?cloudNotes.map(n=>`<div class="entry"><b>${esc(n.title)}</b><p class="muted small">${esc(n.body.slice(0,170))}${n.body.length>170?'…':''}</p><button class="secondary" onclick="editNote('${n.id}')">Apri / modifica</button></div>`).join('')
+  :'<p class="muted">Questo quaderno è ancora vuoto. La prima pagina aspetta te.</p>';
+}
+
+function newNote(){
+ $('editorTitle').textContent='Nuova pagina · '+currentSpace;
+ $('noteTitle').value='';
+ $('noteBody').value='';
+ editing=null;
+ show('editor');
+}
+
+function editNote(id){
+ let n=allNotes().find(x=>x.id===id);
+ if(!n)return;
+ editing=id;
+ $('editorTitle').textContent='Modifica pagina';
+ $('noteTitle').value=n.title;
+ $('noteBody').value=n.body;
+ show('editor');
+}
+
+async function saveNote(){
+ if(!currentUser || !currentSubjectId){
+  alert('Quaderno non disponibile. Riaprilo e riprova.');
+  return;
+ }
+
+ const item={
+  owner_id:currentUser.id,
+  subject_id:currentSubjectId,
+  note_type:'study',
+  title:$('noteTitle').value.trim()||'Senza titolo',
+  content:$('noteBody').value
+ };
+
+ let result;
+ if(editing){
+  result=await supabaseClient
+   .from('notes')
+   .update(item)
+   .eq('id',editing)
+   .eq('owner_id',currentUser.id);
+ }else{
+  result=await supabaseClient
+   .from('notes')
+   .insert(item);
+ }
+
+ if(result.error){
+  alert('Errore durante il salvataggio: '+result.error.message);
+  return;
+ }
+
+ editing=null;
+ show('space');
+}
+function review(){let t=$('recall').value.trim(),topic=$('topic').value.trim();if(!t){alert('Prima prova a raccontare quello che ricordi 🙂');return}let words=t.split(/\s+/).filter(Boolean).length;$('feedback').classList.remove('hidden');$('feedback').innerHTML=`<hr><h2>La tua sessione</h2><p>Hai scritto <b>${words} parole</b> su <b>${esc(topic)}</b>.</p><p>Ora rileggi quello che hai scritto e chiediti:</p><ul><li>Ho spiegato il contesto e i concetti principali?</li><li>Ho usato nomi, date e termini corretti?</li><li>Quale parte saprei spiegare meglio senza appunti?</li></ul><p><b>Prossimo step:</b> scegli un punto che ti convince poco, ripassa solo quello e prova a rispiegarlo con parole tue.</p><p class="muted small">Questa è una prima autovalutazione, non un voto né una correzione automatica.</p><button onclick="savePractice()">Salva questa ripetizione</button>`}
+function savePractice(){let a=get('practice',[]);a.unshift({topic:$('topic').value,text:$('recall').value,date:new Date().toLocaleString('it-IT')});put('practice',a);alert('Ripetizione salvata nel tuo spazio!');}
+function saveIdea(){let v=$('idea').value.trim();if(!v)return;let a=get('ideas',[]);a.unshift({text:v,date:new Date().toLocaleString('it-IT')});put('ideas',a);$('idea').value='';renderIdeas()}
+function renderIdeas(){$('ideas').innerHTML=get('ideas',[]).map(x=>`<div class="entry">${esc(x.text)}<div class="small muted">${esc(x.date)}</div></div>`).join('')||'<p class="muted">Ancora nessuna idea. Be the first.</p>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+let mediaRecorder=null, audioChunks=[];
+async function startRecording(){
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  audioChunks=[];
+  mediaRecorder=new MediaRecorder(stream);
+  mediaRecorder.ondataavailable=e=>{if(e.data.size)audioChunks.push(e.data)};
+  mediaRecorder.onstop=()=>{
+   const blob=new Blob(audioChunks,{type:mediaRecorder.mimeType||'audio/webm'});
+   const url=URL.createObjectURL(blob);
+   const audio=$('audioPreview');
+   audio.src=url;audio.classList.remove('hidden');
+   const a=document.createElement('a');
+   a.href=url;a.download='NICOLE-ripetizione-'+Date.now()+'.webm';
+   a.textContent='⬇ Scarica registrazione';
+   a.className='pill';
+   $('audioDownload').replaceChildren(a);
+   stream.getTracks().forEach(t=>t.stop());
+   $('recordStatus').textContent='Registrazione pronta. Scaricala per trascriverla con Whisper.';
+  };
+  mediaRecorder.start();
+  $('recordBtn').disabled=true;
+  $('stopBtn').disabled=false;
+  $('recordStatus').textContent='🔴 Registrazione in corso... prenditi il tuo tempo.';
+ }catch(e){
+  $('recordStatus').textContent='Microfono non disponibile. Controlla i permessi di Chrome.';
+ }
+}
+function stopRecording(){
+ if(mediaRecorder && mediaRecorder.state!=='inactive'){
+  mediaRecorder.stop();
+  $('recordBtn').disabled=false;
+  $('stopBtn').disabled=true;
+ }
+}
+
+async function uploadMedia(){
+ const input=$('mediaFile');
+ const file=input.files[0];
+
+ if(!file){
+  $('uploadStatus').textContent='Seleziona prima un file.';
+  return;
+ }
+
+ if(!currentUser){
+  $('uploadStatus').textContent='Devi prima accedere.';
+  return;
+ }
+
+ const MAX_SIZE=50*1024*1024;
+ if(file.size>MAX_SIZE){
+  $('uploadStatus').textContent='File troppo grande. Il limite attuale è 50 MB.';
+  return;
+ }
+
+ const btn=$('uploadBtn');
+ btn.disabled=true;
+ $('uploadStatus').textContent='Preparazione del caricamento...';
+
+ try{
+  const {data:subject,error:subjectError}=await supabaseClient
+   .from('subjects')
+   .select('id')
+   .eq('owner_id',currentUser.id)
+   .eq('name',currentSpace)
+   .maybeSingle();
+
+  if(subjectError) throw subjectError;
+  if(!subject) throw new Error('Materia non trovata: '+currentSpace);
+
+  const safeName=file.name
+   .normalize('NFKD')
+   .replace(/[^a-zA-Z0-9._-]/g,'_')
+   .slice(-100);
+
+  const filePath=currentUser.id+'/'+Date.now()+'-'+safeName;
+
+  $('uploadStatus').textContent='Caricamento nel cloud in corso...';
+
+  const {data:stored,error:storageError}=await supabaseClient
+   .storage
+   .from('nicole-media')
+   .upload(filePath,file,{
+    cacheControl:'3600',
+    upsert:false,
+    contentType:file.type||'application/octet-stream'
+   });
+
+  if(storageError) throw storageError;
+
+  $('uploadStatus').textContent='File caricato. Registrazione della lezione...';
+
+  const {data:lesson,error:lessonError}=await supabaseClient
+   .from('lessons')
+   .insert({
+    owner_id:currentUser.id,
+    subject_id:subject.id,
+    title:file.name,
+    source_filename:file.name,
+    media_path:stored.path,
+    status:'uploaded'
+   })
+   .select('id')
+   .single();
+
+  if(lessonError) throw lessonError;
+
+  $('uploadStatus').textContent='✓ Lezione archiviata nel cloud: '+file.name;
+  input.value='';
+  await loadLessons();
+
+ }catch(e){
+  $('uploadStatus').textContent='Errore: '+(e.message||String(e));
+ }finally{
+  btn.disabled=false;
+ }
+}
+
+async function loadLessons(){
+ const container=$('lessonList');
+ if(!container) return;
+
+ if(!currentUser){
+  container.textContent='Accedi per visualizzare le lezioni.';
+  return;
+ }
+
+ container.textContent='Caricamento archivio cloud...';
+
+ try{
+  const {data:subject,error:subjectError}=await supabaseClient
+   .from('subjects')
+   .select('id')
+   .eq('owner_id',currentUser.id)
+   .eq('name',currentSpace)
+   .maybeSingle();
+
+  if(subjectError) throw subjectError;
+
+  if(!subject){
+   container.textContent='Nessun quaderno disponibile per questa materia.';
+   return;
+  }
+
+  const {data:lessons,error}=await supabaseClient
+   .from('lessons')
+   .select('id,title,media_path,status,created_at')
+   .eq('owner_id',currentUser.id)
+   .eq('subject_id',subject.id)
+   .order('created_at',{ascending:false});
+
+  if(error) throw error;
+
+  container.replaceChildren();
+
+  if(!lessons || lessons.length===0){
+   container.textContent='Non hai ancora caricato lezioni in '+currentSpace+'.';
+   return;
+  }
+
+  for(const lesson of lessons){
+   const card=document.createElement('div');
+   card.className='panel';
+   card.style.marginTop='10px';
+
+   const title=document.createElement('div');
+   title.style.fontWeight='600';
+   title.textContent=lesson.title || 'Lezione senza titolo';
+
+   const details=document.createElement('div');
+   details.className='small muted';
+   const date=lesson.created_at
+    ? new Date(lesson.created_at).toLocaleString('it-IT')
+    : 'Data non disponibile';
+   details.textContent=date+' · Stato: '+(lesson.status || 'sconosciuto');
+
+   const actions=document.createElement('div');
+   actions.className='actions';
+   actions.style.marginTop='10px';
+
+   const link=document.createElement('a');
+   link.className='button';
+   link.textContent='Apri file';
+   link.href='#';
+
+   link.addEventListener('click',async function(event){
+    event.preventDefault();
+    link.textContent='Preparazione file...';
+    link.style.pointerEvents='none';
+
+    try{
+     const {data:signed,error:signedError}=await supabaseClient
+      .storage
+      .from('nicole-media')
+      .createSignedUrl(lesson.media_path,3600);
+
+     if(signedError) throw signedError;
+
+     window.open(signed.signedUrl,'_blank','noopener');
+     link.textContent='Apri file';
+    }catch(e){
+     link.textContent='Errore apertura file';
+     alert('Impossibile aprire il file: '+(e.message||String(e)));
+    }finally{
+     link.style.pointerEvents='';
+    }
+   });
+
+   actions.appendChild(link);
+   card.appendChild(title);
+   card.appendChild(details);
+   card.appendChild(actions);
+   container.appendChild(card);
+  }
+
+ }catch(e){
+  container.textContent='Errore archivio: '+(e.message||String(e));
+ }
+}
+
+</script>
+</body></html>
