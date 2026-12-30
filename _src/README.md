@@ -10,9 +10,9 @@ Una pagina: la baia, una frase, due campi. Quello che si scrive diventa un messa
 - Le cartelle `clients/`, `d/`, `lacle/`, `nicole/` sono indipendenti e non vengono toccate.
 
 ## Come è fatto il sito
-Un racconto a scorrimento: una lampada inventata, Faro, attraversa i servizi di MediaBay. Testi e sezioni sono in `_src/build.py`.
-- `site/film.js`: ogni sezione con `data-pin` ha un avanzamento da 0 a 1; `data-beat="inizio,fine"` mostra un testo in quell'intervallo, `data-in` accende un elemento.
-- `site/img/`: immagini calcolate in 3D con Blender (Cycles). `seq/` sono i 28 fotogrammi della lampada che si smonta. I sorgenti delle scene sono in `_src/render/`.
-- `site/ai/`: MediaPipe Selfie Segmentation (Google, Apache 2.0), gira nel dispositivo di chi visita e prepara il ritratto.
-- `site/ar/`: la lampada in USDZ (iPhone) e GLB (Android).
+Un'unica ripresa dentro un padiglione sulla baia: ristorante, negozio, laboratorio, casa, terrazza. Testi e sezioni sono in `_src/build.py`.
+- `site/hall.js`: telecamera (elenco `K`), cielo, acqua, riflessi e schermi delle stanze, in tempo reale con three.js.
+- `site/hall/`: geometrie (`.bin`) e luce calcolata (`.webp`, `-s` per i telefoni).
+- `_src/hall/`: sorgenti Blender. `build.py` costruisce le stanze, `bake.py` calcola la luce, `shots.py` le immagini di prodotto, `pack.py` prepara i file per il sito, `ar3.py` la sedia in realtà aumentata.
+- `site/ar/`: la sedia Nora in USDZ (iPhone) e GLB (Android), una per ogni finitura.
 - La bozza scritta dall'AI compare solo dove è collegato un modello: su mediabay.it resta nascosta finché non c'è un server che lo chiama.
