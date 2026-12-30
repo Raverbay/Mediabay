@@ -16,3 +16,5 @@ Un'unica ripresa dentro un edificio sulla baia: ristorante, bar, negozio, botteg
 - `_src/hall/`: sorgenti Blender. `build.py` e `big.py` costruiscono le stanze, `bake.py` e `bake2.py` calcolano la luce, `shots*.py` le immagini di prodotto, `pack2.py` prepara i file, `pack3.py` li comprime. `ext.py` e `bake3.py` sono l’esterno (stanza 8), `pack8.py` lo porta nel sito, `ar3.py` la sedia in realtà aumentata.
 - `site/ar/`: la sedia Nora in USDZ (iPhone) e GLB (Android), una per ogni finitura.
 - La bozza scritta dall'AI compare solo dove è collegato un modello: su mediabay.it resta nascosta finché non c'è un server che lo chiama.
+- Hall e consulenti: `_src/hall/hallroom.py` e `bake4.py` (stanza 9). Le persone vengono da Microsoft Rocketbox (licenza MIT, `site/hall/people/LICENSE.txt`), convertite con `_src/people/`. `site/people.js` le anima, `site/talk.js` contiene il dialogo: domande, risposte e passaggio a WhatsApp.
+- Le risposte dei consulenti si cambiano in `site/talk.js`. L'AI risponde alle domande libere solo dove è collegata (nell'anteprima); su mediabay.it valgono le risposte preparate.

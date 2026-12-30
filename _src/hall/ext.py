@@ -7,6 +7,7 @@ def col(n,h,rough=.8,k=2.0,sc=(1,1,1),v=.18): c=hexc(h); return noise_mat(n,tupl
 dark=pbr('dark',(.022,.026,.030),.5); cotto=col('cotto','#a8502f'); verde=col('verde','#2c5147'); sabbia=col('sabbia','#8f6b3f'); ocra=col('ocra','#c98a3a'); blu=col('blu','#2b4a63'); rosa=col('rosa','#b8735c'); bianco=col('bianco','#d9d1c2',.85); granito=col('granito','#8d8378',.95,1.3,(1,1,1.6),.35); terra=col('terra','#4e4a38',1,.8,(1,1,1),.4)
 soff=woodm('soff',(.24,.135,.065),(.40,.25,.13),'x',1.6); slat=woodm('slat',(.16,.085,.042),(.30,.175,.092),'z',2.2); quay=woodm('quay',(.20,.15,.105),(.31,.235,.165),'x',1.4)
 warm=emi('warm',(1,.58,.26),1.0); warm2=emi('warm2',(1,.66,.34),1.9); bulb=emi('bulb',(1,.74,.42),14); let=emi('let',(1,.90,.74),7.5); letd=emi('letd',(1,.86,.66),4.5)
+F=-14.4; RH=5.62   # the hall stands in front and is taller
 RT=4.2   # top of the ceilings underneath
 def roof(y,l,z=RT,x0=-5.7,x1=7.3,th=.24,edge=dark):
     B('shell',(x1-x0,l,th),((x0+x1)/2,y+l/2,z+th/2),edge,.0)
@@ -19,24 +20,24 @@ def lantern(x0,x1,ya,yb,z0,z1,frame=dark,gl=warm,step=1.1):
     n=max(2,round((x1-x0)/step))
     for k in range(n+1): B('props',(.07,.09,z1-z0),(x0+(x1-x0)*k/n,ya+.03,(z0+z1)/2),frame,0)
 # ---- quay and ground
-B('deck',(17.6,8.4,.14),(2.75,-3.9,-.05),quay,0); B('deck',(6.2,104.5,.14),(8.45,51.6,-.09),quay,0)
-for k in range(3): B('deck',(7.0,.46,.2),(.6,-8.3-k*.44,-.2-k*.19),quay,0)
-for y in range(-7,104,5): 
+B('deck',(17.6,8.4,.14),(2.75,F-3.9,-.05),quay,0); B('deck',(6.2,118.5,.14),(8.45,44.6,-.09),quay,0)
+for k in range(3): B('deck',(7.0,.46,.2),(.6,F-8.3-k*.44,-.2-k*.19),quay,0)
+for y in range(-21,104,5): 
     for x in (11.3,): La('props',[(.16,-1.2),(.16,.42),(.17,.46),(0,.47)],slat,(x+.28,y,0),14)
 # ---- the front: slats around the door, light under the roof
-for x0,x1,z0,z1 in ((-5.0,-1.04,0,3.84),(2.24,4.72,0,3.84),(-1.04,2.24,2.92,3.84)):
-    B('shell',(x1-x0,.06,z1-z0),((x0+x1)/2,-.53,(z0+z1)/2),dark,0); n=round((x1-x0)/.16)
-    for k in range(n): B('props',(.075,.07,z1-z0),(x0+(k+.5)*(x1-x0)/n,-.59,(z0+z1)/2),slat,0)
-for x in (-1.10,2.30): B('props',(.12,.5,2.98),(x,-.72,1.49),brass and ocra,0)
-B('props',(3.52,.5,.12),(.6,-.72,2.98),ocra,0)
-B('shell',(13.0,4.2,.24),(.8,-1.9,RT+.12),dark,0); B('shell',(12.9,4.1,.03),(.8,-1.9,RT-.012),soff,0); B('props',(9.6,.05,.02),(-.1,-1.0,RT-.035),warm2,0)
-for x in (-5.4,7.0): B('props',(.14,.14,RT),(x,-3.7,RT/2),dark,0)
+for x0,x1,z0,z1 in ((-5.0,-1.04,0,5.56),(2.24,4.72,0,5.56),(-1.04,2.24,3.32,5.56)):
+    B('shell',(x1-x0,.06,z1-z0),((x0+x1)/2,F-.26,(z0+z1)/2),dark,0); n=round((x1-x0)/.16)
+    for k in range(n): B('props',(.075,.07,z1-z0),(x0+(k+.5)*(x1-x0)/n,F-.32,(z0+z1)/2),slat,0)
+for x in (-1.10,2.30): B('props',(.12,.62,3.38),(x,F-.42,1.69),brass and ocra,0)
+B('props',(3.52,.62,.12),(.6,F-.42,3.38),ocra,0)
+B('shell',(13.0,17.6,.26),(.8,F+5.1,RH+.13),dark,0); B('shell',(12.9,3.3,.03),(.8,F-1.95,RH-.012),soff,0); B('shell',(2.6,14.2,.03),(5.95,F+6.9,RH-.012),soff,0); B('props',(9.6,.05,.02),(-.1,F-.75,RH-.035),warm2,0)
+for x in (-5.4,7.0): B('props',(.14,.14,RH),(x,F-3.4,RH/2),dark,0)
 # roof sign, standing on the edge like the name of a harbour
 def word(body,size,loc,rot,mat,ext=.05,space=.97,align='CENTER'):
     cu=D.curves.new('t','FONT'); cu.body=body; cu.font=D.fonts.load('/home/claude/work/hall/logo.ttf'); cu.size=size; cu.extrude=ext; cu.align_x=align; cu.resolution_u=4; cu.space_character=space; o=link(D.objects.new('t',cu)); o.location=loc; o.rotation_euler=rot; cu.materials.append(mat); return put('props',o)
-word('MediaBay',2.15,(.8,-3.55,RT+.42),(math.radians(90),0,0),let,.07)
-for x in np.linspace(-4.2,5.8,9): B('props',(.05,.05,.3),(x,-3.5,RT+.36),dark,0)
-B('props',(11.2,.06,.06),(.8,-3.5,RT+.36),dark,0)
+word('MediaBay',2.15,(.8,F-3.3,RH+.42),(math.radians(90),0,0),let,.07)
+for x in np.linspace(-4.2,5.8,9): B('props',(.05,.05,.3),(x,F-3.25,RH+.36),dark,0)
+B('props',(11.2,.06,.06),(.8,F-3.25,RH+.36),dark,0)
 # ---- seven buildings, seven roofs
 yy=lambda i:Y0[i]-T/2; ll=lambda i:LEN[i]+T
 # 0 restaurant: low roof, chimneys
@@ -71,7 +72,7 @@ for k in range(7): B('props',(.07,.06,2.2),(1.97,yy(6)+4+k*6.4/6,RT+1.6),dark,0)
 # ---- coloured piers with the name of each business
 NAMES=['RISTORANTE','BAR','NEGOZIO','BOTTEGA','STUDIO','LABORATORIO','CASA']; COL=[cotto,verde,sabbia,ocra,rosa,blu,bianco]
 for i in range(7):
-    y=(Y0[i]-T/2) if i else -.32; x1=7.05
+    y=(Y0[i]-T/2) if i else -.22; x1=7.05
     B('shell',(x1-W-.08,.42 if i else .5,RT-.02),((x1+W+.08)/2,y,RT/2),COL[i],0)
     nm=NAMES[i]; sz=min(.92,3.35/(len(nm)*.62)); word(nm,sz,(5.85+sz*.36,y-.27,.36),(math.radians(90),math.radians(-90),0),let if i!=6 else dark,.02,1.04,'LEFT')
     B('props',(.5,.10,.05),(5.85,y-.45,RT-.05),warm2,0)
@@ -84,13 +85,14 @@ cream=pbr('cream',(.78,.72,.60),.9)
 awning(Y0[1]+.8,Y0[1]+9.2,verde,cream); awning(Y0[3]+.8,Y0[3]+9.2,cotto,cream)
 # ---- life on the quay
 def lamp_post(x,y,h=3.3): La('props',[(0,0),(.09,0),(.045,.12),(.035,h),(0,h)],dark,(x,y,0),12); La('props',[(.17*math.sin(math.radians(a)),.17-.17*math.cos(math.radians(a))) for a in range(0,181,18)],bulb,(x,y,h),20); point(x,y,h-.25,60,(1,.72,.42),.12)
-for y in (-6.6,): lamp_post(-5.4,y); lamp_post(10.6,y)
+for y in (F-6.6,): lamp_post(-5.4,y); lamp_post(10.6,y)
+lamp_post(10.9,-9.5)
 for y in (4,21,33,44,56,68,80,92): lamp_post(10.9,y)
 def festoon(a,b,sag=.55,n=11):
     p=[tuple(a[k]+(b[k]-a[k])*q/n-(sag*4*(q/n)*(1-q/n) if k==2 else 0) for k in range(3)) for q in range(n+1)]; tube('props',p[::1],.009,dark,0)
     for q in p[1:-1]: La('props',[(.055*math.sin(math.radians(a)),-.11+.055-.055*math.cos(math.radians(a))) for a in range(0,181,30)],bulb,q,8)
 for y in (1.5,4.2,6.9,9.6): festoon((7.2,y,RT),(10.9,y+.6,3.4)); 
-for a,b in ((-6.6,4),(4,21),(21,33),(33,44),(44,56)): festoon((10.9,a,3.35),(10.9,b,3.35),.8,int((b-a)/.8))
+for a,b in ((F-6.6,-9.5),(-9.5,4),(4,21),(21,33),(33,44),(44,56)): festoon((10.9,a,3.35),(10.9,b,3.35),.8,int((b-a)/.8))
 def umbrella(x,y,m): La('props',[(0,2.72),(1.35,2.28),(1.36,2.25),(0,2.62)],m,(x,y,0),8); La('props',[(0,0),(.26,0),(.26,.06),(.024,.08),(.024,2.7),(0,2.7)],dark,(x,y,0),10); point(x,y,2.1,26,(1,.72,.45),.1)
 def cafe(x,y):
     La('props',[(0,.72),(.36,.72),(.36,.75),(0,.75)],bianco,(x,y,0),20); La('props',[(.2,0),(.2,.02),(.025,.04),(.025,.72),(0,.72)],dark,(x,y,0),10)
@@ -113,8 +115,9 @@ def pine(x,y,h,r,sd,z=.4):
     for k in range(6): a=k*1.05+g.random(); e=(top[0]+math.cos(a)*r*.62,top[1]+math.sin(a)*r*.62,top[2]+g.uniform(-.3,.3)); trunk([(x+lx*.6,y+ly*.6,z+h*.76),e],.10); crown(e,r*.52,r*.26,330,.36,sd*10+k,.25)
     crown((top[0],top[1],top[2]+.35),r*.72,r*.34,520,.38,sd*10+8,.2)
 for k,(x,y,h,r) in enumerate(((-11,9,8.5,3.9),(-14.5,19,11,4.6),(-10.5,31,9.6,3.8),(-15,43,12.5,5.0),(-11.5,56,11.4,4.4),(-15,69,13.5,5.2),(-11,83,12,4.6),(-13,98,11,4.6))): pine(x,y,h,r,k+3)
+pine(-10.5,-5,9.2,4.0,21); pine(-14.5,-15,8.4,3.6,22)
 def olive(x,y,h,r,sd,z=0): La('props',[(0,0),(.36,0),(.44,.5),(.42,.54),(0,.50)],bianco,(x,y,z),20); trunk([(x,y,z+.45),(x+.08,y,z+h*.62),(x+.02,y+.05,z+h*.8)],.055); crown((x,y,z+h),r,r*.82,420,.13,sd)
-for k,(x,y) in enumerate(((-4.4,-5.6),(7.9,12.2),(7.9,38.0),(7.9,50.6),(7.9,62.2),(7.9,73.6))): olive(x,y,2.2,.85,50+k)
+for k,(x,y) in enumerate(((-4.4,F-5.4),(7.7,-12.6),(7.7,-3.4),(7.9,12.2),(7.9,38.0),(7.9,50.6),(7.9,62.2),(7.9,73.6))): olive(x,y,2.2,.85,50+k)
 for x,y in ((3.8,yy(6)+1.6),(3.6,yy(6)+14)): crown((x,y,RT+1.1),.9,.7,300,.14,int(70+x*10))
 # granite and shrubs on the land side
 def rock(x,y,z,s,sd,mat=granito,sub=3):
@@ -122,9 +125,9 @@ def rock(x,y,z,s,sd,mat=granito,sub=3):
     for v in bm.verts: k=1+.42*N.noise(v.co*1.1+o)+.16*N.noise(v.co*2.6+o); v.co=Vector((v.co.x*s[0]*k,v.co.y*s[1]*k,v.co.z*s[2]*k))
     me=D.meshes.new('r'); bm.to_mesh(me); bm.free(); me.materials.append(mat); o=link(D.objects.new('r',me)); o.location=(x,y,z); put('shell',o)
     for p in me.polygons: p.use_smooth=True
-for k in range(9): rock(-13+R(-1,1),4+k*12,-1.1,(8.5,8.5,1.9),k,terra,4)
-for k in range(34): y=R(-6,104); rock(-7.2-abs(random.gauss(0,3.2)) if y>1 else -9-R(0,6),y,R(-.7,.1),(R(.5,1.9),R(.5,1.9),R(.4,1.3)),100+k,granito,2)
-for k in range(26): crown((R(-14,-6.6),R(0,102),.7),R(.5,1.2),R(.45,.9),110,.16,200+k)
+for k in range(-2,9): rock(-13+R(-1,1),4+k*12,-1.1,(8.5,8.5,1.9),k+40,terra,4)
+for k in range(34): y=R(-20,104); rock(-7.2-abs(random.gauss(0,3.2)) if y>-13 else -9-R(0,6),y,R(-.7,.1),(R(.5,1.9),R(.5,1.9),R(.4,1.3)),100+k,granito,2)
+for k in range(26): crown((R(-14,-6.6),R(-13,102),.7),R(.5,1.2),R(.45,.9),110,.16,200+k)
 # ---- boats
 def boat(x,y,l,w,rot,c1,c2,mast=0):
     N=22; M=9; bm=bmesh.new(); g=[]; Mx=Matrix.Translation((x,y,-.75))@Matrix.Rotation(rot,4,'Z')
@@ -142,7 +145,7 @@ def boat(x,y,l,w,rot,c1,c2,mast=0):
         b=lathe('m',[(0,0),(.075,0),(.04,mast),(0,mast)],bianco,10); b.matrix_world=Mx@Matrix.Translation((0,l*.06,.2)); put('props',b); b=lathe('bm',[(0,0),(.15,.1),(.17,l*.2),(.10,l*.42),(0,l*.43)],cream,12); b.matrix_world=Mx@Matrix.Translation((0,l*.04,1.55))@Matrix.Rotation(math.radians(92),4,'X'); put('props',b)
         top=Mx@Vector((0,l*.06,mast)); 
         for e in (Vector((0,l/2,1.0)),Vector((0,-l/2,.95)),Vector((w*.45,l*.05,.7)),Vector((-w*.45,l*.05,.7))): tube('props',[tuple(top),tuple((top+(Mx@e))/2),tuple(Mx@e)],.011,dark,0)
-boat(13.4,1.5,5.4,1.9,.05,bianco,verde); boat(13.2,12.5,5.0,1.8,-.06,blu,cream); boat(14.2,26,8.6,2.7,.03,bianco,slat,10.5); boat(13.3,40,5.2,1.9,.08,cotto,cream); boat(14.0,55,8.0,2.6,-.03,blu,slat,9.6); boat(-10.5,-9.5,4.6,1.7,.9,verde,cream)
+boat(13.3,-13.5,4.8,1.7,.06,cotto,cream); boat(13.4,1.5,5.4,1.9,.05,bianco,verde); boat(13.2,12.5,5.0,1.8,-.06,blu,cream); boat(14.2,26,8.6,2.7,.03,bianco,slat,10.5); boat(13.3,40,5.2,1.9,.08,cotto,cream); boat(14.0,55,8.0,2.6,-.03,blu,slat,9.6); boat(-10.5,F-9.5,4.6,1.7,.9,verde,cream)
 # ---- the light at the end of the quay
 La('shell',[(0,0),(2.1,0),(2.1,.5),(1.35,.6),(.92,12.6),(1.5,12.8),(1.5,13.0),(0,13.0)],bianco,(9.0,104,-.1),40); La('props',[(0,13.0),(.72,13.0),(.72,14.7),(0,14.7)],bulb,(9.0,104,-.1),24); La('props',[(0,14.7),(1.0,14.7),(.1,15.5),(0,16.3)],cotto,(9.0,104,-.1),32); La('shell',[(1.171,4.2),(1.22,4.2),(1.10,7.0),(1.05,7.0)],cotto,(9.0,104,-.1),40)
 B('deck',(9,9,.14),(9.0,104,-.10),quay,0)
@@ -151,8 +154,8 @@ def dusk(k=1.0):
     t=nodes(S.world); t.nodes.clear(); bg=t.nodes.new('ShaderNodeBackground'); ou=t.nodes.new('ShaderNodeOutputWorld'); t.links.new(bg.outputs[0],ou.inputs[0]); co=t.nodes.new('ShaderNodeTexCoord'); sp=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(co.outputs['Generated'],sp.inputs[0]); r=ramp(t,sp.outputs[2],[(0,(.62,.34,.24)),(.12,(.36,.28,.31)),(.35,(.12,.17,.27)),(1,(.035,.065,.12))]); t.links.new(r.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=.85*k
     su=D.lights.new('s','SUN'); su.energy=1.1*k; su.angle=.12; su.color=(1,.50,.30); so=link(D.objects.new('s',su)); so.rotation_euler=Vector((.42,-.86,-.17)).to_track_quat('-Z','Y').to_euler()
     for i in range(7): y=Y0[i]+LEN[i]/2; area((W+.25,y,2.2),(W+5,y,.6),3.2,LEN[i]*26,(1,.72,.44),LEN[i]-.6)
-    area((.6,-.9,2.0),(.6,-5,.6),2.4,190,(1,.72,.44),2.6); area((1,-2,RT-.06),(1,-2,0),1.6,130,(1,.74,.46),9)
-    for k in range(-5,7,2): spot((k,-3.2,RT+.3),(k*.9,-3.6,RT+2.4),25,1.6,(1,.8,.55))
+    area((.6,F-.5,2.0),(.6,F-5,.6),2.4,210,(1,.72,.44),3); area((1,F-1.9,RH-.06),(1,F-1.9,0),1.6,190,(1,.74,.46),9); area((W+.25,F+7,2.8),(W+5,F+7,.6),4.6,430,(1,.72,.44),13)
+    for k in range(-5,7,2): spot((k,F-2.9,RH+.3),(k*.9,F-3.3,RH+2.4),25,1.6,(1,.8,.55))
 
 # lights are drawn by the browser as plain glowing shapes, with a halo at these points
 HALO=[]
