@@ -10,9 +10,9 @@ Una pagina: la baia, una frase, due campi. Quello che si scrive diventa un messa
 - Le cartelle `clients/`, `d/`, `lacle/`, `nicole/` sono indipendenti e non vengono toccate.
 
 ## Come è fatto il sito
-Una sola scena 3D (`site/world.js`, three.js) che si attraversa scorrendo. Ogni sezione con `data-stop` in `_src/build.py` è una fermata; le inquadrature sono le `keys` in `shots()`, le luci sono in `MOOD`.
-- `site/lamp.js`: la lampada Faro, usata nella baia e per i file AR in `site/ar/` (USDZ per iPhone, GLB per Android).
-- `site/studio.js`: manifesti per le vele, fotocamera con AI, comandi vocali, suono del mare. `site/app.js`: lingua, nome, materiali, messaggio.
-- `site/ai/`: MediaPipe Selfie Segmentation (Google, Apache 2.0), gira nel dispositivo di chi visita.
-- `site/vendor/archivo-shapes.json`: i contorni delle lettere di Archivo, per scrivere in 3D il nome del visitatore.
+Un racconto a scorrimento: una lampada inventata, Faro, attraversa i servizi di MediaBay. Testi e sezioni sono in `_src/build.py`.
+- `site/film.js`: ogni sezione con `data-pin` ha un avanzamento da 0 a 1; `data-beat="inizio,fine"` mostra un testo in quell'intervallo, `data-in` accende un elemento.
+- `site/img/`: immagini calcolate in 3D con Blender (Cycles). `seq/` sono i 28 fotogrammi della lampada che si smonta. I sorgenti delle scene sono in `_src/render/`.
+- `site/ai/`: MediaPipe Selfie Segmentation (Google, Apache 2.0), gira nel dispositivo di chi visita e prepara il ritratto.
+- `site/ar/`: la lampada in USDZ (iPhone) e GLB (Android).
 - La bozza scritta dall'AI compare solo dove è collegato un modello: su mediabay.it resta nascosta finché non c'è un server che lo chiama.
