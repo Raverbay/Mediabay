@@ -11,14 +11,17 @@ HEAD = f'<header><a class="logo" href="/" aria-label="MediaBay">{LOGO}MediaBay</
 LEGAL = " · ".join(x for x in (OWNER, f"P. IVA {VAT}" if VAT else "") if x)
 FOOT = f'<footer><a href="mailto:info@mediabay.it">info@mediabay.it</a><a href="tel:+393518472396">+39 351 847 2396</a><span>Via Mercurio 2, 09045 Sardegna</span>{f"<span>{LEGAL}</span>" if LEGAL else ""}<a class="r" href="/privacy.html">Privacy</a></footer>'
 BAY = ''
+# changes whenever a file of the site changes, so a phone never mixes an old file with a new one
+import hashlib
+VER = hashlib.sha256(b''.join(f.read_bytes() for f in sorted((OUT/'site').rglob('*')) if f.is_file())).hexdigest()[:8]
 def page(name, title, desc, body, bay=True, extra="", robots="", home=False):
     url = "https://mediabay.it/" + ("" if name == "index.html" else name)
     (OUT/name).write_text(f'''<!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><title data-en="{html.escape(title[1])}">{title[0]}</title>
+<html lang="it" class="no3d"><head><meta charset="utf-8"><script>document.documentElement.className='js'</script><title data-en="{html.escape(title[1])}">{title[0]}</title>
 <meta name="description" content="{html.escape(desc)}"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#06212b">{robots}
 <link rel="canonical" href="{url}"><meta property="og:title" content="{html.escape(title[0])}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:image" content="https://mediabay.it/site/og.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/site/favicon.svg" type="image/svg+xml"><link rel="preload" href="/site/vendor/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site/style.css">{extra}</head>
-<body{' class="home"' if home else ''}>{BAY if bay else ""}{body}<script src="/site/app.js"></script></body></html>
+<link rel="icon" href="/site/favicon.svg" type="image/svg+xml"><link rel="preload" href="/site/vendor/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site/style.css?v={VER}">{extra}</head>
+<body{' class="home"' if home else ''}>{BAY if bay else ""}{body}<script src="/site/app.js?v={VER}"></script></body></html>
 ''', encoding="utf8")
 
 LD = json.dumps({"@context":"https://schema.org","@type":["Organization","ProfessionalService"],"name":"MediaBay","url":"https://mediabay.it/","image":"https://mediabay.it/site/og.jpg","description":"Agenzia creativa e tecnologica: identità di marca, siti web, e-commerce, configuratori 3D, realtà aumentata, assistenti AI, visione artificiale e software su misura.","foundingDate":"2013","email":"info@mediabay.it","telephone":"+39 351 847 2396","address":{"@type":"PostalAddress","streetAddress":"Via Mercurio 2","postalCode":"09045","addressRegion":"Sardegna","addressCountry":"IT"},"sameAs":["https://www.instagram.com/mediabay.it/"]}, ensure_ascii=False)

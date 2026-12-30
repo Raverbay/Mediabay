@@ -35,3 +35,5 @@ footer{display:flex;flex-wrap:wrap;gap:0 30px;align-items:center;padding:16px va
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
 @media(min-width:901px) and (min-aspect-ratio:9/10){[data-stop="5"] .stick::before{background:linear-gradient(90deg,#0b151af7,#0b151aee 30%,#0b151a00 56%)}}
+.js:not(.run):not(.no3d) [data-stop]:not([data-stop="0"]) .stick,.js:not(.run):not(.no3d) #rooms{visibility:hidden}
+.no3d #rooms,.no3d .extra,.no3d #load,.no3d .copy:has(#brandname) [data-beat]+[data-beat] .read{display:none}.no3d .beats{display:grid!important;gap:12px}.no3d .beats>*{grid-area:auto}.no3d [data-stop] .stick{padding-top:90px;padding-bottom:60px}.no3d .stick::before{background:#0b151acc}

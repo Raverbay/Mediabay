@@ -13,6 +13,6 @@ Una pagina: la baia, una frase, due campi. Quello che si scrive diventa un messa
 Un'unica ripresa dentro un edificio sulla baia: ristorante, bar, negozio, bottega, studio di design, laboratorio, casa, terrazza. Testi e sezioni sono in `_src/build.py`.
 - `site/hall.js`: telecamera (elenco `K`), ritmo dello scorrimento (`pace`), cielo, acqua, riflessi e schermi delle stanze, in tempo reale con three.js.
 - `site/hall/`: geometrie (`.bin`) e luce calcolata (`.webp`, `-s` per i telefoni).
-- `_src/hall/`: sorgenti Blender. `build.py` e `big.py` costruiscono le stanze, `bake.py` e `bake2.py` calcolano la luce, `shots*.py` le immagini di prodotto, `pack2.py` prepara i file per il sito, `ar3.py` la sedia in realtà aumentata.
+- `_src/hall/`: sorgenti Blender. `build.py` e `big.py` costruiscono le stanze, `bake.py` e `bake2.py` calcolano la luce, `shots*.py` le immagini di prodotto, `pack2.py` prepara i file, `pack3.py` li comprime, `ar3.py` la sedia in realtà aumentata.
 - `site/ar/`: la sedia Nora in USDZ (iPhone) e GLB (Android), una per ogni finitura.
 - La bozza scritta dall'AI compare solo dove è collegato un modello: su mediabay.it resta nascosta finché non c'è un server che lo chiama.
