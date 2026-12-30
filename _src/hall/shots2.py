@@ -1,0 +1,2 @@
+import sys; exec(open('/home/claude/work/hall/big.py').read()); world_sun(); bottega(); dummies(3); import kit; kit.OUT='/home/claude/work/hall/out2/'; S.view_settings.exposure=.5; Y=y0(3); D.objects.remove(D.objects['none']) if 'none' in D.objects else None
+area((-.9,Y+4.0,1.9),(-1.9,Y+4.8,.9),.6,16,(1,.94,.86)); camera((-1.28,Y+4.02,1.16),(-1.93,Y+4.80,.92),70,2.4,(-1.88,Y+4.80,.93)); render('honey',720,1080,48)
