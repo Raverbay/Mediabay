@@ -93,3 +93,4 @@ h1,h2,.home .copy h2,.hero h1,.panel h2{font-family:Marcellus,"Times New Roman",
 #menu{grid-template-columns:1fr;padding:92px var(--x) max(24px,env(safe-area-inset-bottom));gap:24px;align-content:start}.places a{font-size:clamp(27px,min(8.4vw,4.7svh),44px);padding:.07em 0;justify-content:space-between}.places small{font-size:16px}#menu .cap{margin-bottom:6px;font-size:15px}.more-links>a{font-size:20px;padding:5px 0}.reach{margin-top:10px;padding-top:8px;grid-template-columns:1fr 1fr}.reach a{font-size:16px}}
 .menu-on .hero .copy,.menu-on #load,.menu-on .copy{opacity:0!important;transition:opacity .25s}
 @media(max-width:900px),(max-aspect-ratio:9/10){.here{left:calc(var(--x) + 42px);transform:none}}
+#veil{position:fixed;z-index:7;inset:0;background:#0b131b;opacity:0;pointer-events:none;transition:opacity .55s}#veil.on{opacity:1;transition-duration:.32s}
