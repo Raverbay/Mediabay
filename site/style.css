@@ -78,7 +78,7 @@ footer{display:flex;flex-wrap:wrap;gap:0 30px;align-items:center;padding:16px va
 @media(prefers-reduced-motion:no-preference){.js .hero h1{animation:rise 1.5s cubic-bezier(.16,.8,.24,1) both}.js .hero .lead{animation:rise 1.5s .22s cubic-bezier(.16,.8,.24,1) both}.js .hero .row{animation:rise 1.5s .4s cubic-bezier(.16,.8,.24,1) both}@keyframes rise{from{opacity:0;transform:translateY(34px)}}}
 /* display type */
 h1,h2,.home .copy h2,.hero h1,.panel h2{font-family:Marcellus,"Times New Roman",serif;font-weight:400;letter-spacing:-.012em;line-height:1.06}h3{font-family:Marcellus,"Times New Roman",serif;font-weight:400;letter-spacing:-.005em}
-.hero h1{position:absolute;left:6.5vw;top:max(100px,13.5svh);margin:0;font-size:min(7.7vw,14.4svh);line-height:1;white-space:nowrap;letter-spacing:-.01em;transition:opacity .5s}.t3.live .hero h1{opacity:0;animation:none}.hero .copy{position:static}.hero .stick{position:fixed}
+.hero h1{position:absolute;left:6.5vw;top:max(100px,13.5svh);margin:0;font-size:min(7.7vw,14.4svh);line-height:1;white-space:nowrap;letter-spacing:-.01em;transition:opacity .5s}.t3.live .hero h1{opacity:0;animation:none}.hero .copy{position:static}
 @media(max-width:900px),(max-aspect-ratio:9/10){.hero h1{left:5.2vw;top:max(88px,11.2svh);font-size:min(18.4vw,calc((40.5svh - max(88px,11.2svh))/2.75));line-height:.98;width:4.9em;white-space:normal;text-wrap:initial}.hero .copy{grid-template-rows:1fr auto auto!important}.hero .copy>div:first-child{grid-row:2;align-self:end!important}.hero .copy>.row{grid-row:3}}
 /* header and menu */
 .nav{height:84px}.nav::before{inset:0 0 -40px}.nav .logo span{letter-spacing:-.02em}.nav .logo svg{height:30px}.here{position:absolute;left:50%;transform:translateX(-50%);font:400 21px/1 Marcellus,serif;letter-spacing:.005em;opacity:.95;transition:opacity .3s}.tools{display:flex;align-items:center;gap:10px}
@@ -94,3 +94,8 @@ h1,h2,.home .copy h2,.hero h1,.panel h2{font-family:Marcellus,"Times New Roman",
 .menu-on .hero .copy,.menu-on #load,.menu-on .copy{opacity:0!important;transition:opacity .25s}
 @media(max-width:900px),(max-aspect-ratio:9/10){.here{left:calc(var(--x) + 42px);transform:none}}
 #veil{position:fixed;z-index:7;inset:0;background:#0b131b;opacity:0;pointer-events:none;transition:opacity .55s}#veil.on{opacity:1;transition-duration:.32s}
+/* without 3D: the cover picture belongs to the first screen, the rest is a plain page */
+.no3d .hero{height:100svh}.no3d .hero .stick{position:relative;height:100svh;min-height:0}.no3d .hero .stick::before{background:linear-gradient(#060d1400 50%,#060d14b8 84%,#060d14e0)}.no3d .hero h1,.no3d .hero .lead,.no3d .hero .row{animation:none;opacity:1}.no3d #poster img{position:absolute;height:100svh}.no3d.home,.no3d .home{background:var(--bg)}.no3d body{position:relative}
+.no3d .nav{position:absolute}.no3d .nav,.no3d .nav.on-dark{color:#fff}.no3d .nav::before,.no3d .nav.on-dark::before{opacity:.5!important;background:linear-gradient(#0a1119,#0a111900)}.no3d .path{opacity:0}
+.no3d .hero .copy{will-change:auto;transform:none!important;position:static}
+.no3d .hero .stick{isolation:isolate}.no3d .hero .stick::before{z-index:-1}
