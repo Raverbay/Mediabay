@@ -13,8 +13,10 @@ Una pagina: la baia, una frase, due campi. Quello che si scrive diventa un messa
 Un'unica ripresa dentro un edificio sulla baia: ristorante, bar, negozio, bottega, studio di design, laboratorio, casa, terrazza. Testi e sezioni sono in `_src/build.py`.
 - `site/hall.js`: telecamera (elenco `K`), ritmo dello scorrimento (`pace`), cielo, acqua, riflessi e schermi delle stanze, in tempo reale con three.js.
 - `site/hall/`: geometrie (`.bin`) e luce calcolata (`.webp`, `-s` per i telefoni).
-- `_src/hall/`: sorgenti Blender. `build.py` e `big.py` costruiscono le stanze, `bake.py` e `bake2.py` calcolano la luce, `shots*.py` le immagini di prodotto, `pack2.py` prepara i file, `pack3.py` li comprime. `ext.py` e `bake3.py` sono l’esterno (stanza 8), `pack8.py` lo porta nel sito, `ar3.py` la sedia in realtà aumentata.
+- `_src/hall/`: sorgenti Blender. `build.py` e `big.py` costruiscono le stanze, `bake.py` e `bake2.py` calcolano la luce, `shots*.py` le immagini di prodotto, `pack2.py` prepara i file, `pack3.py` li comprime. `isle.py` e `bake5.py` sono l’esterno (stanza 8: isola, palme, spiaggia, sole), `pack8.py` lo porta nel sito, `day.py` dà alle stanze la luce del giorno, `ar3.py` la sedia in realtà aumentata.
 - `site/ar/`: la sedia Nora in USDZ (iPhone) e GLB (Android), una per ogni finitura.
 - La bozza scritta dall'AI compare solo dove è collegato un modello: su mediabay.it resta nascosta finché non c'è un server che lo chiama.
-- Hall e consulenti: `_src/hall/hallroom.py` e `bake4.py` (stanza 9). Le persone vengono da Microsoft Rocketbox (licenza MIT, `site/hall/people/LICENSE.txt`), convertite con `_src/people/`. `site/people.js` le anima, `site/talk.js` contiene il dialogo: domande, risposte e passaggio a WhatsApp.
+- Hall e consulenti: `_src/hall/hallroom.py` e `bake4.py` (stanza 9). I consulenti sono figure in ceramica disegnate da noi: nascono in `site/people.js` senza file da scaricare (elenco `CAST`). `site/talk.js` contiene il dialogo: domande, risposte e passaggio a WhatsApp.
 - Le risposte dei consulenti si cambiano in `site/talk.js`. L'AI risponde alle domande libere solo dove è collegata (nell'anteprima); su mediabay.it valgono le risposte preparate.
+- Voce: ogni frase preparata è registrata in `site/voice/` (una voce per consulente, italiano e inglese), creata con `_src/voice/` e il modello Kokoro v1.0 (licenza Apache 2.0). Il nome del file dipende dal testo: se cambi una frase dei consulenti va registrata di nuovo, altrimenti resta solo scritta.
+- Il tasto Entra si accende quando la visita è caricata del tutto.
