@@ -100,3 +100,11 @@ h1,h2,.home .copy h2,.hero h1,.panel h2{font-family:Marcellus,"Times New Roman",
 .no3d .nav{position:absolute}.no3d .nav,.no3d .nav.on-dark{color:#fff}.no3d .nav::before,.no3d .nav.on-dark::before{opacity:.5!important;background:linear-gradient(#0a1119,#0a111900)}.no3d .path{opacity:0}
 .no3d .hero .copy{will-change:auto;transform:none!important;position:static}
 .no3d .hero .stick{isolation:isolate}.no3d .hero .stick::before{z-index:-1}
+/* the rooms are evening photographs: white words on a soft shade, as on the cover */
+.home section:not(.hero)[data-stop]{color:#fff}[data-stop]:not(.hero) .stick::before{background:linear-gradient(90deg,#0d0f12e6,#0d0f12cc 26%,#0d0f1200 58%)}.home .copy .label{color:#ffc99a}.copy .serv{border-color:#ffffff4d}
+.home main section:not(.hero) .go,.chat{background:#f4f1ea;color:var(--ink);border-color:#f4f1ea}.home main section:not(.hero) .go:hover,.chat:hover{background:#fff;border-color:#fff;color:var(--ink)}.copy .voice{background:#0d0f1299;color:#fff;border-color:#ffffff8c}.copy .voice[aria-pressed=true]{background:#fff;color:var(--ink)}
+.copy .opts button{background:#0d0f12cc;color:#fff;border-color:#ffffff80}.copy .opts button:hover{background:#0d0f12;border-color:#fff}.copy .opts button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}.nav.on-dark .sound[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+#rooms{color:#fff;background:linear-gradient(#0d0f1200,#0d0f12b8 70%)}#rooms a.on{border-color:#fff}
+.home .contact::before{background:linear-gradient(90deg,#0d0f12e6,#0d0f12b3 48%,#0d0f1200 78%)}.contact input,.contact textarea{border-color:#ffffff80}
+.no3d [data-stop]:not(.hero) .stick::before,.no3d .contact::before{background:#14181c!important;-webkit-mask:none;mask:none}
+@media(max-width:900px),(max-aspect-ratio:9/10){[data-stop]:not(.hero) .stick::before{background:linear-gradient(#0d0f12d9,#0d0f12b8 27%,#0d0f1200 48%)}.home .contact::before{background:linear-gradient(#0d0f12e0,#0d0f12b3 70%,#0d0f1266)}legend{text-shadow:0 0 10px #000,0 0 4px #000}.more .stick::after,.stick.more::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:190px;background:linear-gradient(#0d0f1200,#0d0f12a6)}}
