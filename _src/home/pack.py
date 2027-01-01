@@ -37,7 +37,7 @@ from hashlib import sha1
 cov=[g for g in F if g['n'].startswith('cover')]; rest=sorted((g for g in F if not g['n'].startswith('cover')),key=lambda g:g['u'] if g.get('u') is not None else ['hall','ristorante','bar','negozio','bottega','studio','laboratorio','casa'].index(g['who'])+.3)
 for old in os.listdir(OUT): os.remove(OUT+old)
 for k,gs in enumerate([[c] for c in cov]+[rest[i:i+5] for i in range(0,len(rest),5)]):
-    b=b''; name=f'p{k:02d}'
+    b=b'MBWALK1\n'; name=f'p{k:02d}'
     for g in gs:
         at=[name]
         for x in(None if 'img' in g else '.webp','.bin','-f.webp' if 'face' in g else None):
