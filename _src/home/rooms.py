@@ -55,19 +55,24 @@ def who(path,anim,fr,x,y,to,face,z=None,name=None,rot=0,key=26):
 def crowd_cam(k): return (-.1,RY[k]+1.3)
 FACE=json.loads(os.environ.get('FACE','{}'))
 # ---------- shells
-pl=[plaster]*7
+def wall_(n,sc,c,br): return tex(n,sc,c,bright=br,nor=.8)
+WL=[wall_('clay_plaster',.45,(1,.80,.66),1.5),wall_('painted_plaster_wall',.5,(1,.96,.88),1.25),wall_('painted_plaster_wall',.5,(1,.95,.88),1.3),wall_('clay_plaster',.45,(1,.95,.84),2.2),wall_('painted_plaster_wall',.5,(1,.98,.95),1.35),wall_('grey_plaster_02',.45,(1,.98,.94),1.3),wall_('painted_plaster_wall',.5,(.93,.95,.86),1.2)]
+FL=[tex('herringbone_parquet',.55,(.74,.66,.60),(.18,.45),bright=.95,nor=.4),tex('interior_tiles',.55,(1,1,.98),(.12,.35),bright=1.35,nor=.6),tex('wood_floor',.5,(.95,.95,1.0),(.2,.45),bright=1.5,nor=.4,rot=(0,0,math.pi/2)),tex('terracotta_floor_tiles',.7,(.84,1.05,1.05),(.2,.5),bright=1.9,nor=.8),floor,floor,tex('herringbone_parquet',.55,(.95,.90,.86),(.18,.45),bright=1.35,nor=.4)]
+CE=[soffit,soffit,plaster,plaster,plain('whitec',(.70,.68,.64),.9),wallc,plaster]
 for k in range(7):
     y=RY[k]; e=y+7.2; n=y+7.5
-    box(XL-.3,XR+.3,y-.3 if k else 9,n,Z0-.35,Z0,slab,0); box(XL,XR,y if k else 9,n,Z0,Z0+.012,floor,0)
-    box(XL-.3,XR+.3,y-.3 if k else 9,n,Z1+.10,Z1+.5,roofc,0); box(XL,XR,y-.3 if k else 9,n,Z1+.02,Z1+.10,soffit,0)
-    box(XL-.3,XL,y-.3 if k else 9,n,Z0-.1,Z1+.1,plaster,0); box(XR,XR+.3,y-.3 if k else 9,n,Z0-.1,Z1+.1,[walnut,plaster,plaster,wallc,plaster,plaster,plaster][k],0)
+    box(XL-.3,XR+.3,y-.3 if k else 9,n,Z0-.35,Z0,slab,0); box(XL,XR,y if k else 9,n,Z0,Z0+.012,FL[k],0)
+    box(XL-.3,XR+.3,y-.3 if k else 9,n,Z1+.10,Z1+.5,roofc,0); box(XL,XR,y-.3 if k else 9,n,Z1+.02,Z1+.10,CE[k],0)
+    box(XL-.3,XL,y-.3 if k else 9,n,Z0-.1,Z1+.1,WL[k],0); box(XR,XR+.3,y-.3 if k else 9,n,Z0-.1,Z1+.1,[walnut,WL[1],WL[2],WL[3],WL[4],WL[5],WL[6]][k],0)
     if k<6:
-        m=[walnut,None,plaster,None,plaster,plaster][k] or plaster
+        m=[walnut,WL[1],WL[2],WL[3],WL[4],WL[5]][k]
         box(XL,OL,e,n,Z0,Z1+.02,m,0); box(OR,XR,e,n,Z0,Z1+.02,m,0); box(OL,OR,e,n,Z0+2.75,Z1+.02,m,0)
         for a in((OL-.05,OL+.01,e-.03,n+.03,Z0,Z0+2.78),(OR-.01,OR+.05,e-.03,n+.03,Z0,Z0+2.78),(OL-.05,OR+.05,e-.03,n+.03,Z0+2.74,Z0+2.80)): box(*a,metal,.003)
         for a in((XL,OL-.05,e-.018),(OR+.05,XR,e-.018)): box(a[0],a[1],a[2],e,Z0,Z0+.07,metal,.002)
     # the same lamps of the hall, a line of evening light along the left wall, a grazing light on the end wall
-    for x in(-1.9,1.0,3.3,5.5):
+    far=ONLY!={k} and k not in ONLY
+    if far: area((1.9,y+3.5,Z1-.02),(1.9,y+3.5,0),5,4,330)
+    for x in(() if far else (-1.9,1.0,3.3,5.5)):
         for yy in(1.7,4.9): area((x,y+yy,Z1-.02),(x,y+yy,0),.22,.22,(38,44,78,70)[(-1.9,1.0,3.3,5.5).index(x)],spread=120); lathe([(.05,0),(.062,0),(.062,.012)],(x,y+yy,Z1+.006),black,24)
     area((4.3,e-.75,Z1-.04),(4.3,e-.05,Z0+1.1),4.2,.08,210); area((XL+.5,y+3.6,Z1-.03),(XL+.02,y+3.6,Z0+1),.10,6.6,150,(.60,.74,1)); box(XL+.44,XL+.56,y+.3,y+6.9,Z1+.004,Z1+.022,sky_line,0) if 0 else None
 # ---------- 0 restaurant
@@ -218,12 +223,15 @@ if 6 in ONLY:
     lathe([(.14,0),(.15,.01),(.01,.02),(.01,1.45)],(2.95,y+6.55,Z0+.012),metal,32); lathe([(.20,0),(.15,.30),(.149,.30),(.199,0)],(2.95,y+6.55,Z0+1.36),emi('shade',(1,.72,.45),2.2),40); area((2.95,y+6.55,Z0+1.5),(2.95,y+6.55,0),.2,.2,45)
     cx,cy=crowd_cam(6); screen('home',(3.35,y+3.75,Z0+1.30),1.22,.703,(cx-3.35,cy-(y+3.75)),.0); q=math.atan2(cx-3.35,-(cy-y-3.75)); rbox((3.37,y+3.79,Z0+.012),(.6,.4,.02),metal,q,.005); rbox((3.37,y+3.79,Z0+.03),(.06,.05,1.0),metal,q,.004)
     who('Adults/Male_Adult_03','m_idle_waiting_01',10,2.0,y+4.35,(cx,cy),{},name='casa')
+    LT=5 in ONLY # two full rooms at once: fewer kinds of plants outside
     # the garden: stone terrace, olive-like trees, low shrubs, the evening sky
     box(XL-1.5,XR+1.5,e+.05,e+4.6,Z0-.3,Z0-.02,slab,.01); G0=.9
-    for x,yy,p,s,r in((-3.6,7.5,'island_tree_01/1k',1.3,.5),(6.4,8.2,'island_tree_02/1k',1.5,2.0),(1.6,13,'island_tree_01/1k',1.7,3.5),(-9,15,'island_tree_02/1k',1.9,1),(13,14,'island_tree_01/1k',1.9,4)): put(p,(x,e+yy,G0-.1),r,s,center=True); spot((x+.8,e+yy-1.6,G0+.2),(x,e+yy,G0+4),900,1.2)
+    for x,yy,p,s,r in((-3.6,7.5,'island_tree_01/1k',1.3,.5),(6.4,8.2,'island_tree_02/1k',1.5,2.0),(1.6,13,'island_tree_01/1k',1.7,3.5),(-9,15,'island_tree_02/1k',1.9,1),(13,14,'island_tree_01/1k',1.9,4)):
+        if LT: p='island_tree_01/1k'
+        put(p,(x,e+yy,G0-.1),r,s,center=True); spot((x+.8,e+yy-1.6,G0+.2),(x,e+yy,G0+4),900,1.2)
     area((1,e+9,G0+11),(1,e+9,0),16,10,1300,(.45,.58,1)); area((2,e+2.2,Z0+3.0),(2,e+5,Z0),6,.3,260,(1,.78,.55))
-    for i in range(90): x=rnd.uniform(-14,18); yy=rnd.uniform(5.0,26); a,b=SH_[i%3]; put(a,(x,e+yy,G0-.05),rnd.random()*6.28,rnd.uniform(.7,1.3)*(1.6 if 'rooibos' in a else 1),part=rnd.randrange(b))
-    for i in range(7): put('namaqualand_boulder_03/2k' if i%2 else 'namaqualand_boulder_04/2k',(rnd.uniform(-8,12),e+rnd.uniform(5.5,10),G0-.25),rnd.random()*6,rnd.uniform(.35,.8),center=True)
+    for i in range(90): x=rnd.uniform(-14,18); yy=rnd.uniform(5.0,26); a,b=SH_[1 if LT else i%3]; put(a,(x,e+yy,G0-.05),rnd.random()*6.28,rnd.uniform(.7,1.3)*(1.6 if 'rooibos' in a else 1),part=rnd.randrange(b))
+    for i in range(7): put('namaqualand_boulder_04/2k',(rnd.uniform(-8,12),e+rnd.uniform(5.5,10),G0-.25),rnd.random()*6,rnd.uniform(.35,.8),center=True)
 # hall
 if -1 in ONLY: who('Professions/Business_Female_01','f_idle_neutral_01',10,3.05,4.9,(1.3,1.5),{},name='hall',key=60)
 if -1 in ONLY: screen('dir',(.35+0,8.55,Z0+1.45),.01,.01,(0,-1),frame=False) if 0 else screen('dir',(2.62,8.42,Z0+1.55),.72,1.234,(0,-1))

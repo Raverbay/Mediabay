@@ -8,6 +8,7 @@ for n,W in (('wide',(2560,1440)),('tall',(1240,2500))):
         if not os.path.exists(f): print('no',f); continue
         im=Image.open(f).convert('RGB')
         if im.size!=W: im=im.resize(W,Image.LANCZOS)
+        im=im.filter(ImageFilter.UnsharpMask(radius=1.1,percent=60,threshold=1))
         im.save(d+f'home-{n}-{k}.webp',quality=86,method=6)
         if n=='wide': im.resize((1600,900),Image.LANCZOS).save(d+f'home-{n}-{k}-s.webp',quality=84,method=6)
     f=o+f'{n}-z{tag}.png'

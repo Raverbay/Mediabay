@@ -26,12 +26,12 @@ def box(x0,x1,y0,y1,z0,z1,m,bev=.006,name='b'):
     me=D.meshes.new(name); v=[(x,y,z) for x in(x0,x1) for y in(y0,y1) for z in(z0,z1)]; me.from_pydata(v,[],[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)]); me.materials.append(m); o=link(D.objects.new(name,me))
     if bev: b=o.modifiers.new('b','BEVEL'); b.width=bev; b.segments=2
     return o
-def area(p,to,sx,sy,w,c=(1,.77,.53),spread=180):
+def area(p,to,sx,sy,w,c=(1,.845,.67),spread=180):
     l=D.lights.new('a','AREA'); l.shape='RECTANGLE'; l.size=sx; l.size_y=sy; l.energy=w; l.color=c; l.spread=math.radians(spread); o=link(D.objects.new('a',l)); o.location=p; o.rotation_euler=(Vector(to)-Vector(p)).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False; o.visible_glossy=False; LAMPS.append(o); return o
 LIB={}
 def load(path):
     if path in LIB: return LIB[path]
-    b=set(D.objects); bpy.ops.import_scene.gltf(filepath=glob.glob(A+f'ph-models-*/{path}/*.gltf')[0]); C.view_layer.update(); r=[]
+    b=set(D.objects); sl=glob.glob(A+f'ph-models-slim/{path}/*.gltf'); bpy.ops.import_scene.gltf(filepath=(sl or glob.glob(A+f'ph-models-[!s]*/{path}/*.gltf'))[0]); C.view_layer.update(); r=[]
     for o in [o for o in D.objects if o not in b]:
         if o.type=='MESH': r.append((o.data,o.matrix_world.copy()))
     for o in [o for o in D.objects if o not in b]: D.objects.remove(o)
@@ -50,6 +50,7 @@ def load(path):
     for me,_ in r: me.use_fake_user=True
     LIB[path]=r; return r
 def put(path,loc,rot=0,s=1,part=None,tilt=(0,0),center=False):
+    if not LAND and loc[1]<60 and ('namaqualand' in path or 'island_tree' in path or 'searsia' in path or 'rooibos' in path): return
     for i,(me,mw) in enumerate(load(path)):
         if part is not None and i!=part: continue
         o=link(D.objects.new('p',me)); M=mw.copy()
@@ -57,13 +58,13 @@ def put(path,loc,rot=0,s=1,part=None,tilt=(0,0),center=False):
         s_=s if isinstance(s,tuple) else (s,)*3
         o.matrix_world=Matrix.Translation(loc)@Matrix.Rotation(rot,4,'Z')@Matrix.Rotation(tilt[0],4,'X')@Matrix.Rotation(tilt[1],4,'Y')@Matrix.Diagonal((*s_,1))@M
 # ---------- materials
-roofc=tex('concrete_layers_02',.28,bright=1.35,nor=1.0); wallc=tex('concrete_wall_009',.33,bright=1.05); slab=tex('concrete_wall_009',.25,(1,.97,.93),bright=.85); floor=tex('concrete_floor_worn_001',.35,(1,.93,.84),(.12,.30),bright=2.0,nor=.25); oak=tex('oak_wood_planks',.42,bright=1.15,nor=.5,rot=(0,0,math.pi/2)); walnut=tex('walnut_veneer',.5,(.80,.66,.56),(.35,.5),nor=.3); deck=tex('hinoki_planks',.55,(.66,.58,.52),nor=1.0); metal=plain('metal',(.016,.016,.018),.38,.9); white=plain('white',(.72,.70,.66),.75); brass=plain('brass',(.50,.34,.16),.28,1)
+roofc=tex('concrete_layers_02',.28,bright=1.35,nor=1.0); wallc=tex('concrete_wall_009',.33,bright=1.05); slab=tex('concrete_wall_009',.25,(1,.97,.93),bright=.85); floor=tex('concrete_floor_worn_001',.35,(1,.93,.84),(.12,.30),bright=2.0,nor=.25); oak=tex('oak_wood_planks',.42,(.88,.90,.93),bright=1.12,nor=.5,rot=(0,0,math.pi/2)); walnut=tex('walnut_veneer',.5,(.66,.58,.52),(.30,.5),nor=.4); deck=tex('hinoki_planks',.55,(.66,.58,.52),nor=1.0); metal=plain('metal',(.016,.016,.018),.38,.9); white=plain('white',(.72,.70,.66),.75); brass=plain('brass',(.50,.34,.16),.28,1)
 def glassm():
     m=D.materials.new('glass'); m.use_nodes=True; N=m.node_tree.nodes; L=m.node_tree.links; N.clear(); t=N.new('ShaderNodeBsdfTransparent'); t.inputs[0].default_value=(.93,.96,.95,1); g=N.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value=0; f=N.new('ShaderNodeFresnel'); f.inputs[0].default_value=1.5; x=N.new('ShaderNodeMixShader'); o=N.new('ShaderNodeOutputMaterial'); mm=N.new('ShaderNodeMath'); mm.operation='MULTIPLY'; mm.inputs[1].default_value=1.0; L.new(f.outputs[0],mm.inputs[0]); L.new(mm.outputs[0],x.inputs[0]); L.new(t.outputs[0],x.inputs[1]); L.new(g.outputs[0],x.inputs[2]); L.new(x.outputs[0],o.inputs[0]); return m
 glass=glassm()
 # ---------- pavilion: floor 1.55, ceiling 4.75
 Z0,Z1=1.55,4.75; X0,X1,Y0,Y1=-11,11,0,9
-box(-13.2,13.6,-3.4,11,Z0-.42,Z0,slab,.012,'platform'); box(-13.9,13.4,-2.9,11.4,Z1+.10,Z1+.62,roofc,.014,'roof'); soffit=tex('oak_wood_planks',.62,(.80,.79,.80),bright=1.05,nor=.5,rot=(0,0,math.pi/2)); box(-13.7,13.2,-2.7,11.2,Z1+.02,Z1+.10,soffit,.002,'soffit')
+box(-13.2,13.6,-3.4,11,Z0-.42,Z0,slab,.012,'platform'); box(-13.9,13.4,-2.9,11.4,Z1+.10,Z1+.62,roofc,.014,'roof'); soffit=tex('oak_wood_planks',.62,(.58,.62,.66),bright=1.05,nor=.5,rot=(0,0,math.pi/2)); box(-13.7,13.2,-2.7,11.2,Z1+.02,Z1+.10,soffit,.002,'soffit')
 box(X0,X1,Y0,Y1,Z0,Z0+.012,floor,0,'floor')
 box(-4.2,-1.1,8.6,9,Z0,Z1+.02,walnut,0,'back'); box(2.1,10.6,8.6,9,Z0,Z1+.02,walnut,0,'back'); box(-1.1,2.1,8.6,9,Z0+2.75,Z1+.02,walnut,0,'back'); box(10.6,11,2.2,9,Z0,Z1+.02,wallc,0,'side'); box(-11,-9.0,8.7,9,Z0,Z1+.02,wallc,0); box(-9.0,-4.2,8.7,9,Z0,Z1+.02,oak,0)
 for k in range(75):
@@ -96,7 +97,7 @@ for k in range(26):
         for j in range(rnd.randint(4,9)): h=.20+rnd.random()*.10; box(x+j*.033,x+j*.033+.027,8.24,8.24+.17,Z0+z,Z0+z+h,plain('bk%d%d'%(k,j),[(.55,.50,.42),(.10,.16,.18),(.45,.16,.08),(.62,.60,.56),(.08,.08,.09)][rnd.randrange(5)],.7),.002)
 put('mid_century_lounge_chair/1k',(-7.9,3.4,Z0+.01),2.4); put('mid_century_lounge_chair/1k',(-5.6,3.2,Z0+.01),-2.5); put('modern_coffee_table_01/1k',(-6.8,4.9,Z0+.01),1.4); put('modern_arm_chair_01/1k',(-7.9,6.3,Z0+.01),.6); put('modern_arm_chair_01/1k',(-5.5,6.4,Z0+.01),-.7)
 put('potted_plant_01/1k',(-9.9,7.6,Z0+.01),.5,1.9); put('potted_plant_01/1k',(3.55,7.75,Z0+.01),2.5,1.5); put('potted_plant_02/1k',(9.7,1.2,Z0+.01),1,1.5); put('ceramic_vase_02/1k',(4.1,5.8,Z0+1.12),0,1.1)
-rug=plain('rug',(.30,.27,.23),.95); box(-8.9,-4.5,2.3,7.2,Z0+.012,Z0+.026,rug,.004)
+rug=plain('rug',(.30,.27,.23),.95); pass
 TX,TY=-2.6,5.3; put('round_wooden_table_01/1k',(TX,TY,Z0+.01),0,(1.0,1.0,.76))
 for a in range(4): put('modern_arm_chair_01/1k',(TX+1.3*math.cos(a*math.pi/2+.5),TY+1.3*math.sin(a*math.pi/2+.5),Z0+.01),a*math.pi/2+.5-math.pi/2+math.pi)
 # ---------- outside: steps, deck furniture, sign
@@ -119,6 +120,7 @@ for p,to,w in(((-15.0,2.6,1.3),(-16.2,5.5,5.5),420),((15.6,2.8,1.3),(16.4,6.5,5.
 def H(x,y):
     n=noise.noise(Vector((x*.035,y*.035,1)))*3.2+noise.noise(Vector((x*.11,y*.11,5)))*1.1+noise.noise(Vector((x*.4,y*.4,9)))*.28+noise.noise(Vector((x*1.3,y*1.3,3)))*.08
     shore=-1.5+6*math.sin(x*.07+.6)*max(0,(abs(x)-13)/20); d=y-shore-3
+    if not LAND and y>58 and -24<x<28: return min(.9+max(0,y-80)*.16+max(0,abs(x-2)-15)*.25,9)
     if -4.6<x<8.6 and 8<y<82: return min(.9,-1.6+d*.3)
     h=-1.6+ (d*.55 if d<3 else 1.65+(d-3)*.085+max(0,d-30)*.10)+n*min(1,max(.15,(abs(x)-9)/10 if y<12 else (y-10)/12)); return min(h,1.05) if -14<x<14.5 and -3<y<11.6 else h
 GX,GY=260,200; V=[]; F_=[]
@@ -149,6 +151,7 @@ for i in range(2600 if LAND else 0):
 for x,y,p,s,r in((-16.2,5.5,'island_tree_01/1k',1.45,1),(16.2,6.5,'island_tree_02/1k',1.75,2.2),(-20.5,12,'island_tree_02/1k',1.7,4),(10.5,14.6,'island_tree_01/1k',1.55,3.6),(-6,15.5,'island_tree_02/1k',1.6,.6),(22.5,11,'island_tree_01/1k',1.5,5.2),(12,17,'island_tree_01/1k',1.6,2),(-31,15,'island_tree_01/1k',1.6,0),(34,15,'island_tree_02/1k',1.9,1)): put(p,(x,y,H(x,y)-.1),r,s,center=True)
 for x,y in((-14.3,1.2),(-14.6,8),(15.2,1.0),(15.0,10),(-14.0,-2.2),(14.6,-1.9),(-16,2.5),(17.6,3)): shrub(x,y,rnd.uniform(.7,1.1),rnd.choice((1,2)))
 exec(open('/home/claude/work/real/rooms.py').read())
+exec(open('/home/claude/work/real/decor.py').read())
 # distant coast
 for (yy,amp,sd,c) in((520,46,3,(.05,.058,.075)),(1100,95,8,(.10,.11,.14))):
     V=[];F_=[]; N_=300
@@ -171,6 +174,7 @@ def sky(n,rot,see=.11,fill=.32,top=(.30,.40,.66),sat=1.0):
     b=N['Background']; L.new(x.outputs[2],b.inputs[0]); lp=N.new('ShaderNodeLightPath'); m=N.new('ShaderNodeMix'); m.inputs[2].default_value=see; m.inputs[3].default_value=fill; L.new(lp.outputs['Is Diffuse Ray'],m.inputs[0]); L.new(m.outputs[0],b.inputs[1])
 def cam(p,to,fov,shift=0,name='c'):
     c=D.cameras.new(name); o=link(D.objects.new(name,c)); o.location=p; o.rotation_euler=(Vector(to)-Vector(p)).to_track_quat('-Z','Y').to_euler(); c.sensor_fit='VERTICAL'; c.angle_y=math.radians(fov); c.shift_y=shift; c.clip_end=9000; S.camera=o; return o
+if LAND: S.render.use_simplify=True; S.cycles.texture_limit_render='1024'; S.render.simplify_subdivision_render=1
 def lamps(k):
     for o in LAMPS: o.hide_render=k==0
     for i,v in LAMPM: i.default_value=v*k
